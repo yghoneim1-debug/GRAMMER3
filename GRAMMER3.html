@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suhaila Pro | Pink Vibes Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #f472b6;
+            --secondary: #ec4899;
+            --bg-pink: #fdf2f8;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: #fdf2f8;
+            color: #1e293b;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .bg-animate {
+            background: linear-gradient(-45deg, #fdf2f8, #fbcfe8, #f9a8d4, #fdf2f8);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(244, 114, 182, 0.2);
+            border-radius: 32px;
+            box-shadow: 0 10px 30px -10px rgba(244, 114, 182, 0.3);
+        }
+
+        .sidebar-item.active {
+            background: #fdf2f8;
+            color: #db2777;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 20px;
+        }
+
+        #sidebar {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .sidebar-collapsed #sidebar { width: 90px; }
+        .sidebar-collapsed #main-content { margin-left: 90px; }
+        .sidebar-collapsed .sidebar-text, .sidebar-collapsed .sidebar-footer { display: none; }
+
+        .choice-card {
+            background: white;
+            border: 2px solid #fce7f3;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .choice-card:hover:not(.locked) {
+            border-color: #f472b6;
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(244, 114, 182, 0.3);
+        }
+
+        .choice-card.correct {
+            background: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+
+        .choice-card.wrong {
+            background: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+
+        .letter-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            background: #fdf2f8;
+            color: #f472b6;
+        }
+
+        .correct .letter-icon { background: #10b981; color: white; }
+        .wrong .letter-icon { background: #ef4444; color: white; }
+
+        .timer-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: #fce7f3;
+            stroke-width: 6;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: #f472b6;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: #db2777;
+        }
+
+        .timer-urgent {
+            stroke: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: rotate(-90deg) scale(1); }
+            50% { transform: rotate(-90deg) scale(1.05); }
+            100% { transform: rotate(-90deg) scale(1); }
+        }
+
+        /* Grammar Card Styles */
+        .grammar-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border-left: 6px solid #f472b6;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .rule-badge {
+            background: #fdf2f8;
+            color: #db2777;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="p-0 m-0 bg-animate">
+
+    <div class="flex min-h-screen relative">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-80 bg-white border-r border-pink-100 flex flex-col fixed h-full z-50">
+            <div class="p-6 flex flex-col h-full">
+                <button onclick="toggleSidebar()" class="absolute -right-4 top-10 w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center text-white border-4 border-white hover:bg-pink-400 transition-colors z-50">
+                    <span id="toggle-icon">◀</span>
+                </button>
+
+                <div class="flex items-center gap-4 mb-12">
+                    <div class="w-14 h-14 min-w-[56px] bg-pink-500 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-200">
+                        <span class="text-white text-3xl">👑</span>
+                    </div>
+                    <div class="sidebar-text">
+                        <span class="text-2xl font-black tracking-tight text-slate-800 block leading-none">Suhaila<span class="text-pink-500">Pro</span></span>
+                        <span class="text-[10px] text-pink-400 uppercase tracking-widest font-bold">If Clause Master</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 flex-1">
+                    <div onclick="showTab('dashboard')" id="nav-dashboard" class="sidebar-item active p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">🏠</span> <span class="sidebar-text">Dashboard</span>
+                    </div>
+                    <div onclick="showTab('quiz')" id="nav-quiz" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">🎮</span> <span class="sidebar-text">Play Quiz</span>
+                    </div>
+                    <div onclick="showTab('grammar')" id="nav-grammar" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">📖</span> <span class="sidebar-text">Cheat Sheet</span>
+                    </div>
+                    <div onclick="showTab('settings')" id="nav-settings" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">⚙️</span> <span class="sidebar-text">Settings</span>
+                    </div>
+                </nav>
+
+                <div class="sidebar-footer mt-auto pt-8 border-t border-pink-100">
+                    <div class="flex justify-between text-[10px] font-black text-pink-400 uppercase mb-2">
+                        <span>Progress Level</span>
+                        <span id="sidebar-level">Lv 1</span>
+                    </div>
+                    <div class="w-full bg-pink-100 h-2 rounded-full overflow-hidden">
+                        <div id="sidebar-progress" class="bg-pink-500 h-full w-0 transition-all duration-700"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1 ml-80 p-8 lg:p-12 transition-all duration-300">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 id="tab-title" class="text-4xl font-black text-slate-800">Conditional Mastery ✨</h1>
+                    <p class="text-pink-400 mt-1 font-bold">Simplified rules for high scores!</p>
+                </div>
+                <div class="glass-card px-6 py-3 flex items-center gap-6 bg-white/80">
+                    <div class="text-center">
+                        <span class="text-[10px] text-slate-400 uppercase font-black block">Points</span>
+                        <span class="text-pink-500 font-black text-2xl" id="header-score">0</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[10px] text-slate-400 uppercase font-black block">Streak</span>
+                        <span class="text-orange-500 font-black text-2xl" id="header-streak">🔥 0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <div id="dashboard-tab" class="tab-content block">
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-12 glass-card p-10 bg-white/90">
+                        <h2 class="text-2xl font-black text-slate-800 mb-8 flex items-center gap-3">🚀 Performance</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-pink-50 p-6 rounded-3xl border border-pink-100">
+                                <span class="text-pink-400 text-[10px] font-black uppercase">Questions Done</span>
+                                <p class="text-4xl font-black text-slate-800" id="stat-completed">0 / 49</p>
+                            </div>
+                            <div class="bg-emerald-50 p-6 rounded-3xl border border-emerald-100">
+                                <span class="text-emerald-500 text-[10px] font-black uppercase">Accuracy</span>
+                                <p class="text-4xl font-black text-emerald-600" id="stat-accuracy">0%</p>
+                            </div>
+                            <div class="bg-orange-50 p-6 rounded-3xl border border-orange-100">
+                                <span class="text-orange-500 text-[10px] font-black uppercase">Best Streak</span>
+                                <p class="text-4xl font-black text-orange-600" id="stat-streak">0</p>
+                            </div>
+                            <div class="bg-indigo-50 p-6 rounded-3xl border border-indigo-100">
+                                <span class="text-indigo-500 text-[10px] font-black uppercase">Rank</span>
+                                <p class="text-4xl font-black text-indigo-600" id="stat-rank">Beginner</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz -->
+            <div id="quiz-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-6 flex justify-between items-end">
+                        <div class="flex-1">
+                            <span class="text-pink-500 font-black uppercase text-xs" id="question-number">Question 1 of 49</span>
+                            <div class="w-full h-3 bg-white rounded-full border border-pink-100 overflow-hidden mt-2">
+                                <div id="quiz-progress" class="bg-pink-500 h-full w-0 transition-all duration-500"></div>
+                            </div>
+                        </div>
+                        <div class="ml-8">
+                            <div class="timer-container">
+                                <svg class="timer-svg">
+                                    <circle class="timer-circle-bg" cx="40" cy="40" r="34"></circle>
+                                    <circle id="timer-bar" class="timer-circle-progress" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+                                </svg>
+                                <div id="timer-text" class="timer-text">20</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-10 bg-white/95 min-h-[450px] relative">
+                        <h2 id="question-text" class="text-2xl font-bold text-slate-800 leading-relaxed mb-10">Loading...</h2>
+                        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div class="mt-12 flex justify-between items-center">
+                            <p id="feedback-text" class="font-bold text-pink-500 italic"></p>
+                            <button id="next-btn" class="hidden bg-pink-500 hover:bg-pink-400 text-white px-10 py-4 rounded-2xl font-black shadow-lg transition-all" onclick="nextQuestion()">Next Question ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheat Sheet (Grammar Content) -->
+            <div id="grammar-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto pb-20">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6">Grammar Summary</h2>
+                    
+                    <div class="grammar-card">
+                        <div class="flex justify-between mb-2"><span class="rule-badge">Type 0: Facts</span><span class="text-slate-400 font-bold">If + Pres. Simple → Pres. Simple</span></div>
+                        <p class="text-lg mb-2">Used for <strong>General Truths/Scientific Facts</strong>.</p>
+                        <p class="text-pink-500 italic">"If you heat ice, it <strong>turns</strong> into water."</p>
+                    </div>
+
+                    <div class="grammar-card">
+                        <div class="flex justify-between mb-2"><span class="rule-badge">Type 1: Possible</span><span class="text-slate-400 font-bold">If + Pres. Simple → Will + Inf.</span></div>
+                        <p class="text-lg mb-2">Real situations in the <strong>Future</strong>.</p>
+                        <p class="text-pink-500 italic">"If he <strong>has</strong> time, he <strong>will attend</strong> the party."</p>
+                    </div>
+
+                    <div class="grammar-card">
+                        <div class="flex justify-between mb-2"><span class="rule-badge">Type 2: Imaginary</span><span class="text-slate-400 font-bold">If + Past Simple → Would + Inf.</span></div>
+                        <p class="text-lg mb-2">Imaginary/Unlikely in the <strong>Present</strong> (Use "Were" for all subjects).</p>
+                        <p class="text-pink-500 italic">"If I <strong>were</strong> you, I <strong>would study</strong> hard."</p>
+                    </div>
+
+                    <div class="grammar-card">
+                        <div class="flex justify-between mb-2"><span class="rule-badge">Type 3: Regret</span><span class="text-slate-400 font-bold">If + Past Perfect → Would have + P.P</span></div>
+                        <p class="text-lg mb-2">Things that didn't happen in the <strong>Past</strong>.</p>
+                        <p class="text-pink-500 italic">"If we <strong>had had</strong> time, we <strong>would have won</strong>."</p>
+                    </div>
+
+                    <div class="grammar-card bg-pink-50 border-pink-500">
+                        <h3 class="font-black text-xl mb-4">Alternatives & Inversions</h3>
+                        <ul class="space-y-4">
+                            <li><strong>Should:</strong> Replaces "If" in Type 1. <br> <span class="text-pink-600 font-bold">Should + Subj + Inf...</span></li>
+                            <li><strong>Were:</strong> Replaces "If" in Type 2. <br> <span class="text-pink-600 font-bold">Were + Subj + (to + Inf)...</span></li>
+                            <li><strong>Had:</strong> Replaces "If" in Type 3. <br> <span class="text-pink-600 font-bold">Had + Subj + P.P...</span></li>
+                            <li><strong>Unless:</strong> Means "If not". <br> <span class="text-pink-600 font-bold">Unless he studies, he will fail.</span></li>
+                            <li><strong>Without / But for:</strong> Followed by <span class="text-pink-600 font-bold">Verb+ing</span> or <span class="text-pink-600 font-bold">Noun</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto glass-card p-10 bg-white/90">
+                    <h2 class="text-2xl font-black mb-8">Preferences</h2>
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center p-4 bg-pink-50 rounded-2xl">
+                            <div>
+                                <p class="font-bold">Sound Effects</p>
+                                <p class="text-xs text-slate-500">Audio feedback</p>
+                            </div>
+                            <input type="checkbox" id="sound-toggle" checked class="w-6 h-6 accent-pink-500">
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-pink-50 rounded-2xl">
+                            <div>
+                                <p class="font-bold">Animations</p>
+                                <p class="text-xs text-slate-500">Enable gradient background effects</p>
+                            </div>
+                            <input type="checkbox" checked onchange="document.body.classList.toggle('bg-animate')" class="w-6 h-6 accent-pink-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let state = { currentIndex: 0, score: 0, streak: 0, bestStreak: 0, correctCount: 0, totalAnswered: 0, isLocked: false };
+        let timerInterval;
+        const TIME_LIMIT = 20;
+
+        const questions = [
+            { q: "If we ................ enough time, we would have the chance to win.", a: "had", o: ["have", "had", "had had", "has"] },
+            { q: "If there ................ a fire, call the firemen at once.", a: "is", o: ["is", "was", "had been", "are"] },
+            { q: "................ more help, I could tell the teacher.", a: "Needed", o: ["Needed", "Should I need", "Unless I need", "I should need"] },
+            { q: "If you heat ice, it ................ into water.", a: "turns", o: ["turned", "turns", "would turn", "would have turned"] },
+            { q: "I will come to attend the meeting if ................ .", a: "necessary", o: ["is necessary", "it necessary", "necessary", "was necessary"] },
+            { q: "If we found a new company, we ................ your help.", a: "would need", o: ["would need", "will need", "would have needed", "needed"] },
+            { q: "We wouldn’t get good marks if we didn’t study hard, but we ................ hard.", a: "study", o: ["study", "studied", "will study", "didn’t study"] },
+            { q: "If he ................ much time, he’ll attend the party tonight.", a: "has", o: ["has", "will have", "have", "had"] },
+            { q: "Hurry up. If you run very fast, you ................ the train.", a: "will catch", o: ["would catch", "will catch", "won’t catch", "would have caught"] },
+            { q: "................ he to hurry, he would attend the first lecture.", a: "Were", o: ["Had", "If", "Should", "Were"] },
+            { q: "................ Sara seen us, she would have come and talked to us.", a: "Had", o: ["If", "Should", "Were", "Had"] },
+            { q: "................ I had been with them, I wouldn’t have enjoyed the beauty of the Red Sea.", a: "Unless", o: ["Unless", "If", "Without", "In case"] },
+            { q: "We ................ the game if we’d had a few more minutes.", a: "might have won", o: ["might have won", "could have been won", "would win", "will win"] },
+            { q: "................ he studies hard, he’ll be able to join the Faculty of Medicine.", a: "If", o: ["Unless", "should", "If", "In case"] },
+            { q: "If my watch ................ right, I wouldn’t have to fix it.", a: "were", o: ["will be", "had been", "were", "is"] },
+            { q: "Plants die if they ................ enough water.", a: "don’t get", o: ["didn’t get", "won’t get", "wouldn’t get", "don’t get"] },
+            { q: "Sara will phone me ................ that is important for her.", a: "on condition", o: ["on condition", "unless", "provide", "in case of"] },
+            { q: "If there is a big problem, I usually ................ for my teacher’s advice.", a: "ask", o: ["will ask", "ask", "would ask", "asks"] },
+            { q: "................ early to the company, the boss wouldn’t be angry.", a: "Had he come", o: ["If he comes", "Unless he came", "Had he come", "Were he to come"] },
+            { q: "What ................ she feel if she read this offensive email?", a: "would", o: ["did", "does", "will", "would"] },
+            { q: "If I ................ enough money, I would buy a second-hand car.", a: "had", o: ["has", "had", "have", "hadn’t had"] },
+            { q: "................ he to know the good news, he would jump to his feet.", a: "Were", o: ["Had", "Would", "Were", "If"] },
+            { q: "Mona won’t pass her exams ................ being helped by her parents.", a: "without", o: ["without", "in case of", "provided that", "unless"] },
+            { q: "If I ................ you a secret, would you promise not to tell anyone?", a: "told", o: ["tell", "will tell", "told", "have told"] },
+            { q: "If she were happy in her job, she ................ looking for another one.", a: "wouldn’t be", o: ["won’t", "would be", "wouldn’t be", "wasn’t"] },
+            { q: "If I ______ rich, I would have a lot of expensive things like a villa and a car.", a: "were", o: ["had", "were", "had been", "had had"] },
+            { q: "If she read the question carefully, she __________ the wrong answer.", a: "wouldn't give", o: ["would give", "will give", "wouldn't give", "won't give"] },
+            { q: "I __________ my umbrella if it rains. This is my habit.", a: "take", o: ["take", "will take", "would take", "would have taken"] },
+            { q: "Hala is careful, as usual. If she ________ careful, she would make mistakes.", a: "wasn't", o: ["isn't being", "aren't", "was", "wasn't"] },
+            { q: "If I had money, I'd donate some to charity, but unfortunately I ______ any.", a: "don't have", o: ["haven't", "don't have", "didn't have", "had hadn't had"] },
+            { q: "If she put water in the fridge, she __________ some cold water.", a: "would get", o: ["get", "will get", "would get", "would have got"] },
+            { q: "__________ me the truth in detail if you want me to believe you.", a: "Tell", o: ["Tell", "will tell", "would tell", "Telling"] },
+            { q: "If they found a company of their own, I __________ to work there.", a: "would apply", o: ["apply", "would apply", "could apply", "will apply"] },
+            { q: "If you heat metal, __________ it expands?", a: "does", o: ["will", "do", "is", "does"] },
+            { q: "If this trip cost much money, I __________ join it.", a: "wouldn't", o: ["don't", "won't", "wouldn't", "am not"] },
+            { q: "He __________ the story if he read it again.", a: "would enjoy", o: ["will enjoy", "would enjoy", "will have enjoyed", "can enjoy"] },
+            { q: "If I had time, I'd help you. It means __________.", a: "I'm busy", o: ["I was busy", "I'm busy", "I'm free", "I will help you"] },
+            { q: "He __________ on a diet if he wants to lose weight.", a: "should go", o: ["had to go", "should go", "have gone", "will go"] },
+            { q: "If I __________ money, I would have a car.", a: "had", o: ["had", "had had", "have", "am having"] },
+            { q: "If I study for long, I always __________ tired and dizzy.", a: "feel", o: ["feel", "will feel", "felt", "would feel"] },
+            { q: "If my mother put the plate on the shelf, I __________ it.", a: "would see", o: ["would see", "see", "will see", "would have seen"] },
+            { q: "If he cut his finger with that knife, it __________ terribly.", a: "would hurt", o: ["hurts", "would hurt", "will hurt", "hurt"] },
+            { q: "If metals __________ they contract.", a: "are cooled", o: ["cools", "cool", "cooling", "are cooled"] },
+            { q: "If she cut her finger, she __________ go to hospital.", a: "might", o: ["will", "may", "might", "might have"] },
+            { q: "If our food __________ hygienically, we can have some health problems.", a: "isn't prepared", o: ["doesn't prepare", "isn't prepared", "is prepared", "prepare"] },
+            { q: "If he read the news, he __________ everything about the terrible accident.", a: "would know", o: ["may know", "will know", "would know", "know"] },
+            { q: "If I were tall, I would play basketball. This means that I __________ tall.", a: "am not", o: ["am not", "am", "was not", "was"] },
+            { q: "If I had written work, I __________ it at once.", a: "would do", o: ["will do", "would do", "had done", "would have done"] },
+            { q: "If I had used clothes, I __________ to a charity.", a: "would donate", o: ["would donate", "would have donated", "will donate", "donated"] }
+        ];
+
+        const AudioFX = {
+            ctx: null,
+            init() { if(!this.ctx) this.ctx = new(window.AudioContext || window.webkitAudioContext)(); },
+            playCorrect() {
+                if(!document.getElementById('sound-toggle').checked) return;
+                this.init();
+                let o = this.ctx.createOscillator(); let g = this.ctx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+                o.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.1);
+                g.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+                o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + 0.3);
+            },
+            playWrong() {
+                if(!document.getElementById('sound-toggle').checked) return;
+                this.init();
+                let o = this.ctx.createOscillator(); let g = this.ctx.createGain();
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(150, this.ctx.currentTime);
+                o.frequency.linearRampToValueAtTime(100, this.ctx.currentTime + 0.2);
+                g.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+                o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + 0.4);
+            }
+        };
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            let timeLeft = TIME_LIMIT;
+            const bar = document.getElementById('timer-bar');
+            const text = document.getElementById('timer-text');
+            const circumference = 213.6;
+            bar.classList.remove('timer-urgent');
+            bar.style.strokeDashoffset = 0;
+            text.innerText = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--; text.innerText = timeLeft;
+                bar.style.strokeDashoffset = circumference - (timeLeft / TIME_LIMIT) * circumference;
+                if (timeLeft <= 5) bar.classList.add('timer-urgent');
+                if (timeLeft <= 0) { clearInterval(timerInterval); handleChoice(null, "TIMED_OUT"); }
+            }, 1000);
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+            document.getElementById('toggle-icon').innerText = document.body.classList.contains('sidebar-collapsed') ? '▶' : '◀';
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(id + '-tab').classList.remove('hidden');
+            document.getElementById('nav-' + id).classList.add('active');
+            if (id === 'quiz' && state.totalAnswered === 0) loadQuestion();
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('header-score').innerText = state.score;
+            document.getElementById('header-streak').innerText = `🔥 ${state.streak}`;
+            document.getElementById('stat-completed').innerText = `${state.totalAnswered} / ${questions.length}`;
+            document.getElementById('stat-streak').innerText = state.bestStreak;
+            const acc = state.totalAnswered === 0 ? 0 : Math.round((state.correctCount / state.totalAnswered) * 100);
+            document.getElementById('stat-accuracy').innerText = acc + '%';
+            const level = Math.floor(state.score / 200) + 1;
+            document.getElementById('sidebar-level').innerText = `Lv ${level}`;
+            document.getElementById('sidebar-progress').style.width = Math.min(((state.score % 200) / 2), 100) + '%';
+            
+            let rank = "Beginner";
+            if(state.score > 400) rank = "Conditional Ace";
+            if(state.score > 800) rank = "Master of If";
+            document.getElementById('stat-rank').innerText = rank;
+        }
+
+        function loadQuestion() {
+            state.isLocked = false;
+            const q = questions[state.currentIndex];
+            document.getElementById('question-number').innerText = `Question ${state.currentIndex + 1} of ${questions.length}`;
+            document.getElementById('quiz-progress').style.width = ((state.currentIndex / questions.length) * 100) + '%';
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-text').innerText = "";
+            const container = document.getElementById('options-grid');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = "choice-card p-6 rounded-3xl font-bold text-lg";
+                div.innerHTML = `<div class="letter-icon">${letters[i]}</div><div class="flex-1">${opt}</div>`;
+                div.onclick = () => handleChoice(div, opt);
+                container.appendChild(div);
+            });
+            startTimer();
+        }
+
+        function handleChoice(element, choice) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            clearInterval(timerInterval);
+            state.totalAnswered++;
+            const correct = questions[state.currentIndex].a;
+            const isCorrect = (choice === correct);
+            document.querySelectorAll('.choice-card').forEach(card => {
+                card.classList.add('locked');
+                if (card.querySelector('.flex-1').innerText === correct) card.classList.add('correct');
+            });
+            const feedback = document.getElementById('feedback-text');
+            if (isCorrect) {
+                AudioFX.playCorrect();
+                state.score += 20; state.streak++; state.correctCount++;
+                feedback.innerText = "Fantastic! Keep it up! ✨";
+                if(element) element.classList.add('correct');
+            } else {
+                AudioFX.playWrong();
+                state.streak = 0;
+                feedback.innerText = choice === "TIMED_OUT" ? "Time's Up!" : "Check the if-clause rule!";
+                if(element) element.classList.add('wrong');
+            }
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            document.getElementById('next-btn').classList.remove('hidden');
+            updateUI();
+        }
+
+        function nextQuestion() {
+            state.currentIndex++;
+            if (state.currentIndex < questions.length) loadQuestion();
+            else { 
+                const finalAccuracy = Math.round((state.correctCount / questions.length) * 100);
+                alert(`Great job! Final Score: ${state.score}\nAccuracy: ${finalAccuracy}%`); 
+                showTab('dashboard'); 
+            }
+        }
+
+        window.onload = () => updateUI();
+    </script>
+</body>
+</html>
